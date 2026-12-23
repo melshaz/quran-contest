@@ -40,4 +40,4 @@ function FollowUp() {
     </div>
   </main>;
 }
-const field: React.CSSProperties = {width:"100%",padding:"13px 14px",border:"1px solid #d9dfd8",borderRadius:9,font:"inherit",background:"white",boxSizing:"border-box"};
+const field: React.CSSProperties = {width:"100%",padding:"13px 14px",border:"1px solid gainsboro",borderRadius:9,font:"inherit",background:"white",boxSizing:"border-box"};
