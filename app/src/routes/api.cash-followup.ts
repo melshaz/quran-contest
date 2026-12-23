@@ -4,7 +4,7 @@ import { json, originAllowed, validateReceipt } from "../lib/contest-api.server"
 
 async function upload(key: string, file: File, url: string, secret: string) {
   const path = key.split("/").map(encodeURIComponent).join("/");
-  const response = await fetch(`${url.replace(/\\/+$/, "")}/storage/v1/object/contest-receipts/${path}`, {
+  const response = await fetch(`${url.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${path}`, {
     method: "POST",
     headers: { apikey: secret, Authorization: `Bearer ${secret}`, "Content-Type": file.type, "x-upsert": "false" },
     body: await file.arrayBuffer(),
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/api/cash-followup")({
       let form: FormData;
       try { form = await request.formData(); } catch { return json({ error: "بيانات غير صحيحة" }, 400); }
       const code = String(form.get("reference_code") ?? "").trim().toUpperCase();
-      const phone = String(form.get("phone") ?? "").replace(/[\\s-]/g, "");
+      const phone = String(form.get("phone") ?? "").replace(/[\s-]/g, "");
       const file = form.get("receipt");
       if (!/^QK-[A-HJ-NP-Z2-9]{8}$/.test(code) || !/^01[0125][0-9]{8}$/.test(phone)) return json({ error: "أدخل رقم الطلب ورقم الهاتف المسجل بصورة صحيحة." }, 400);
       if (!(file instanceof File) || !(await validateReceipt(file))) return json({ error: "أرفق مستندًا بصيغة JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت." }, 400);
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/cash-followup")({
       await DB.prepare("UPDATE registrations SET cash_receipt_key = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(key, row.id).run();
       if (previous) {
         const oldPath = previous.split("/").map(encodeURIComponent).join("/");
-        await fetch(`${SUPABASE_URL.replace(/\\/+$/, "")}/storage/v1/object/contest-receipts/${oldPath}`, { method: "DELETE", headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } });
+        await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${oldPath}`, { method: "DELETE", headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } });
       }
       return json({ success: true, message: "تم استلام مستند السداد النقدي، وهو الآن بانتظار مراجعة اللجنة." });
     },
