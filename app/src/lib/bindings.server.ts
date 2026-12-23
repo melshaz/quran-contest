@@ -1,11 +1,12 @@
-// Server-only access to the website's Cloudflare bindings.
+// Server-only access to Cloudflare bindings and Supabase Storage secrets.
 import { env } from "cloudflare:workers";
-import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
+import type { D1Database } from "@cloudflare/workers-types";
 
 type AppEnv = {
   DB?: D1Database;
-  STORAGE?: R2Bucket;
   CONTEST_ADMIN_SECRET?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_SERVICE_ROLE_KEY?: string;
   HF_ENV?: string;
   APP_SLUG?: string;
 };
