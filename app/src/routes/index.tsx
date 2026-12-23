@@ -67,7 +67,7 @@ function Index() {
           <span><strong>مسابقة القرآن الكريم</strong><small>الجمعية الخيرية الإسلامية</small></span>
         </a>
         <nav aria-label="التنقل الرئيسي"><a href="#journey">عن المسابقة</a><a href="#levels">المستويات</a><a href="#registration">التسجيل</a></nav>
-        <Link className="committee-link" to="/committee">دخول اللجنة <span aria-hidden="true">↗</span></Link>
+        <div style={{display:"flex",gap:12,alignItems:"center"}}><Link className="committee-link" to="/follow-up">متابعة الطلب</Link><Link className="committee-link" to="/committee">دخول اللجنة <span aria-hidden="true">↗</span></Link></div>
       </header>
 
       <div id="top" className="hero-wrap">
