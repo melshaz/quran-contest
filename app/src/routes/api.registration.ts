@@ -2,12 +2,27 @@ import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "../lib/bindings.server";
 import { hashIp, json, originAllowed, referenceCode, validateReceipt } from "../lib/contest-api.server";
 
+async function uploadReceipt(key: string, file: File, url: string, secret: string) {
+  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${key.split("/").map(encodeURIComponent).join("/")}`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { apikey: secret, Authorization: `Bearer ${secret}`, "Content-Type": file.type, "x-upsert": "false" },
+    body: await file.arrayBuffer(),
+  });
+  if (!response.ok) throw new Error("تعذر رفع الإيصال إلى مساحة التخزين");
+}
+
+async function deleteReceipt(key: string, url: string, secret: string) {
+  const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${key.split("/").map(encodeURIComponent).join("/")}`;
+  await fetch(endpoint, { method: "DELETE", headers: { apikey: secret, Authorization: `Bearer ${secret}` } });
+}
+
 export const Route = createFileRoute("/api/registration")({
   server: { handlers: {
     POST: async ({ request }) => {
       if (!originAllowed(request)) return json({ error: "طلب غير مسموح" }, 403);
-      const { DB, STORAGE } = bindings();
-      if (!DB || !STORAGE) return json({ error: "التسجيل غير متاح حاليًا. يرجى مراجعة إدارة المسابقة." }, 503);
+      const { DB, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = bindings();
+      if (!DB || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return json({ error: "التسجيل غير متاح حاليًا. يرجى مراجعة إدارة المسابقة." }, 503);
       const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
       const ipHash = await hashIp(ip);
       await DB.prepare("DELETE FROM registration_limits WHERE created_at < datetime('now', '-1 day')").run();
@@ -45,7 +60,8 @@ export const Route = createFileRoute("/api/registration")({
         const file = form.get("receipt");
         if (!(file instanceof File) || !(await validateReceipt(file))) return json({ error: "أرفق إيصالًا بصيغة JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت." }, 400);
         receiptKey = `receipts/${crypto.randomUUID()}`;
-        await STORAGE.put(receiptKey, await file.arrayBuffer(), { httpMetadata: { contentType: file.type }, customMetadata: { uploadedAt: new Date().toISOString() } });
+        try { await uploadReceipt(receiptKey, file, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY); }
+        catch { return json({ error: "تعذر حفظ الإيصال حاليًا. حاول مرة أخرى." }, 502); }
       }
       const id = crypto.randomUUID();
       const code = referenceCode();
@@ -54,7 +70,7 @@ export const Route = createFileRoute("/api/registration")({
         await DB.prepare(`INSERT INTO registrations (id, reference_code, competitor_name, guardian_name, phone, village, age, school_year, level_id, level_name_snapshot, fee_piasters, payment_method, receipt_key, payment_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
           .bind(id, code, competitor, guardian, phone, village, age, schoolYear, level.id, level.name, level.fee_piasters, payment, receiptKey, paymentStatus).run();
       } catch {
-        if (receiptKey) await STORAGE.delete(receiptKey);
+        if (receiptKey) await deleteReceipt(receiptKey, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
         return json({ error: "تعذر حفظ الطلب. يرجى المحاولة مرة أخرى." }, 500);
       }
       return json({ success: true, reference_code: code, payment_status: paymentStatus, message: "تم استلام طلب التسجيل. سيتم مراجعته من لجنة المسابقة." }, 201);
