@@ -2,6 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "../lib/bindings.server";
 import { json, originAllowed, validateReceipt } from "../lib/contest-api.server";
 
+function normalizeDigits(value: string) {
+  return value.replace(/[٠-٩۰-۹]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(digit) % 10));
+}
+
+function normalizeEgyptianPhone(value: string) {
+  let phone = normalizeDigits(value).replace(/\\D/g, "");
+  if (phone.startsWith("0020")) phone = phone.slice(4);
+  else if (phone.startsWith("20") && phone.length === 12) phone = phone.slice(2);
+  if (phone.length === 10 && /^[125][0-9]{9}$/.test(phone)) phone = "0" + phone;
+  return phone;
+}
+
 async function upload(key: string, file: File, url: string, secret: string) {
   const path = key.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(`${url.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${path}`, {
