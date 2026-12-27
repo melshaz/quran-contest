@@ -31,7 +31,7 @@ function FollowUp() {
       <Link to="/" style={{color:"saddlebrown"}}>العودة إلى المسابقة</Link>
       <p style={{letterSpacing:2,color:"peru",marginTop:28}}>خدمة المتسابقين</p>
       <h1 style={{fontSize:30,margin:"8px 0 12px"}}>متابعة طلب المشاركة</h1>
-      <p style={{lineHeight:1.9,color:"slategray"}}>أدخل رقم التسجيل ورقم هاتف ولي الأمر المسجل للتأكد من اكتمال التسجيل والتحقق من وصول صورة الاستمارة. هذه الصفحة للمتابعة فقط ولا يتم رفع الملفات من خلالها.</p>
+      <p style={{lineHeight:1.9,color:"slategray"}}>أدخل رقم التسجيل ورقم هاتف ولي الأمر المسجل للتأكد من اكتمال التسجيل والتحقق من وصول صورة الاستمارة. هذه الصفحة مخصصة للتحقق من حالة الطلب وعرض صورة الاستمارة فقط؛ رفع الاستمارة يتم أثناء التسجيل.</p>
       <form onSubmit={checkStatus} style={{display:"grid",gap:18,marginTop:28}}>
         <label style={{display:"grid",gap:8}}>رقم التسجيل<input value={code} onChange={e=>setCode(e.target.value.toUpperCase())} required placeholder="A1 أو B1 أو C1" style={field}/></label>
         <label style={{display:"grid",gap:8}}>رقم هاتف ولي الأمر المسجل<input value={phone} onChange={e=>setPhone(e.target.value)} required inputMode="tel" placeholder="01xxxxxxxxx" style={field}/></label>
