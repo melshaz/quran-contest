@@ -20,12 +20,6 @@ function Index() {
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [receiptUploaded, setReceiptUploaded] = useState(false);
   const [receiptError, setReceiptError] = useState("");
-  const [followupCode, setFollowupCode] = useState("");
-  const [followupPhone, setFollowupPhone] = useState("");
-  const [followupFile, setFollowupFile] = useState<File | null>(null);
-  const [followupMessage, setFollowupMessage] = useState("");
-  const [followupError, setFollowupError] = useState("");
-  const [followupBusy, setFollowupBusy] = useState(false);
   const selected = useMemo(() => levels.find((level) => level.id === selectedLevel), [levels, selectedLevel]);
 
   useEffect(() => {
@@ -37,25 +31,6 @@ function Index() {
         setSelectedLevel(next[0]?.id ?? "");
       }
     }).catch(() => { if (alive) setError("تعذر تحميل مستويات المسابقة الآن."); }).finally(() => { if (alive) setLoadingLevels(false); });
-    async function submitFollowup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFollowupError(""); setFollowupMessage("");
-    if (!followupFile) { setFollowupError("يرجى اختيار صورة الاستمارة."); return; }
-    setFollowupBusy(true);
-    try {
-      const data = new FormData();
-      data.set("reference_code", followupCode.trim().toUpperCase());
-      data.set("phone", followupPhone.replace(/[\\s-]/g, ""));
-      data.set("receipt", followupFile);
-      const response = await fetch("/api/cash-followup", { method: "POST", body: data });
-      const result = await response.json() as { message?: string; error?: string };
-      if (!response.ok) throw new Error(result.error ?? "تعذر إرسال المستند.");
-      setFollowupMessage(result.message ?? "تم إرسال الاستمارة بنجاح.");
-      setFollowupFile(null);
-    } catch (cause) { setFollowupError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع."); }
-    finally { setFollowupBusy(false); }
-  }
-
   return () => { alive = false; };
   }, []);
 
@@ -107,7 +82,7 @@ function Index() {
           <span><strong>مسابقة القرآن الكريم</strong><small>الجمعية الخيرية الإسلامية</small></span>
         </a>
         <nav aria-label="التنقل الرئيسي"><a href="#journey">عن المسابقة</a><a href="#levels">المستويات</a><a href="#registration">التسجيل</a></nav>
-        <div style={{display:"flex",gap:12,alignItems:"center"}}><a className="committee-link" href="#follow-up">متابعة طلب المشاركة</a><Link className="committee-link" to="/committee">دخول اللجنة <span aria-hidden="true">↗</span></Link></div>
+        <div style={{display:"flex",gap:12,alignItems:"center"}}><Link className="committee-link" to="/follow-up">متابعة الطلب</Link><Link className="committee-link" to="/committee">دخول اللجنة <span aria-hidden="true">↗</span></Link></div>
       </header>
 
       <div id="top" className="hero-wrap">
@@ -185,8 +160,6 @@ function Index() {
       {success && <section className="registration-upload-section" id="registration-upload"><div className="registration-upload-inner"><p className="section-kicker">الخطوة الأخيرة</p><h2>إرفاق صورة الاستمارة</h2><p className="registration-upload-lead">بعد حفظ بياناتك، اكتب رقم التسجيل على صورة الاستمارة ثم أرفقها هنا لإكمال طلب المشاركة.</p>        {success && <div className="form-success registration-upload-card" role="status"><strong>تم تسجيل بياناتك بنجاح</strong><p>{success.message}</p><span>رقم تسجيلك: <b dir="ltr">{success.reference_code}</b></span><p><strong>الخطوة التالية:</strong> اكتب رقم التسجيل الموضح أعلاه على صورة الاستمارة، ثم أرفقها من النموذج التالي.</p>
             {receiptUploaded ? <p><strong>تم إرفاق الاستمارة بنجاح.</strong> طلبك الآن مكتمل وجاهز لمراجعة اللجنة.</p> : <form onSubmit={submitReceipt} style={{display:"grid",gap:12,marginTop:16}}><label htmlFor="registration_receipt">إرفاق صورة الاستمارة بعد كتابة رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><label htmlFor="receipt_phone">رقم هاتف ولي الأمر المسجل <em>*</em></label><input id="receipt_phone" name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{receiptError && <p className="form-error" role="alert">{receiptError}</p>}<button className="submit-registration" type="submit" disabled={uploadingReceipt}>{uploadingReceipt ? "جارٍ رفع الاستمارة..." : "إرفاق الاستمارة وإتمام الطلب"} <span aria-hidden="true">↗</span></button></form>}
             <small>احتفظ برقم التسجيل لمتابعة طلبك.</small></div>}</div></section>
-
-      <section className="registration-upload-section" id="follow-up"><div className="registration-upload-inner"><p className="section-kicker">للمتسابقين المسجلين</p><h2>متابعة طلب المشاركة.</h2><p className="registration-upload-lead">إذا سبق لك تسجيل بياناتك وتحتاج إلى إرفاق صورة الاستمارة أو استكمال الطلب، أدخل رقم التسجيل ورقم هاتف ولي الأمر المسجل.</p><div className="form-success registration-upload-card"><form onSubmit={submitFollowup} style={{display:"grid",gap:14}}><label>رقم التسجيل<input value={followupCode} onChange={event=>setFollowupCode(event.target.value.toUpperCase())} required placeholder="A1 أو B1 أو C1" /></label><label>رقم هاتف ولي الأمر المسجل<input value={followupPhone} onChange={event=>setFollowupPhone(event.target.value)} required inputMode="tel" placeholder="01xxxxxxxxx" /></label><label>صورة الاستمارة المكتوب عليها رقم التسجيل<input type="file" accept="image/jpeg,image/png,application/pdf" required onChange={event=>setFollowupFile(event.target.files?.[0] ?? null)} /></label><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{followupError && <p className="form-error" role="alert">{followupError}</p>}{followupMessage && <p role="status"><strong>{followupMessage}</strong></p>}<button className="submit-registration" type="submit" disabled={followupBusy || !followupFile}>{followupBusy ? "جارٍ إرسال الاستمارة..." : "إرسال الاستمارة واستكمال الطلب"} <span aria-hidden="true">↗</span></button></form><small>تظهر الاستمارة للجنة لمراجعتها والتحقق من رقم التسجيل.</small></div></div></section>
 
       <section className="faq-section">
         <div><p className="section-kicker">معلومات مهمة</p><h2>قبل إرسال الطلب.</h2></div>
