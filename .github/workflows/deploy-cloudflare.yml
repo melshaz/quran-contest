@@ -28,6 +28,12 @@ jobs:
       - name: Build application
         run: bun run build
 
+      - name: Apply D1 migrations
+        run: bunx wrangler@4 d1 migrations apply quran-contest-db --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
       - name: Deploy Worker
         run: bunx wrangler@4 deploy
         env:
