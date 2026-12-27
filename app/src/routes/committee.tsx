@@ -55,7 +55,7 @@ function Committee() {
     finally { setBusy(false); }
   }
 
-  async function updateRegistration(row: Registration, registration_status: string, payment_status: string) {
+  async function updateRegistration(row: Registration, registration_status: string) {
     setError("");
     const response = await fetch("/api/admin/registrations", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: row.id, registration_status, payment_status, review_note: row.review_note }) });
     const result = await response.json(); if (!response.ok) { setError(result.error ?? "تعذر تحديث الطلب"); return; }
