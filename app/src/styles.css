@@ -275,3 +275,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+.registration-upload-section { padding: 88px clamp(20px, 8vw, 140px); background: #EAE6DB; color: var(--contest-green); }
+.registration-upload-inner { width: min(860px, 100%); margin: 0 auto; }
+.registration-upload-inner h2 { margin: 0; color: var(--contest-green); font-size: clamp(2rem, 4vw, 3.2rem); }
+.registration-upload-lead { margin: 16px 0 28px; color: var(--contest-muted); font-size: 15px; line-height: 1.9; }
+.registration-upload-card { margin: 0; padding: clamp(20px, 4vw, 36px); border: 1px solid rgba(7,59,50,.2); background: var(--contest-paper); color: var(--contest-green); }
+.registration-upload-card form { color: var(--contest-green); }
+.registration-upload-card form label { display: grid; gap: 9px; color: var(--contest-green); font-size: 13px; font-weight: 650; }
+.registration-upload-card form input:not([type="checkbox"]) { width: 100%; min-height: 48px; padding: 10px 13px; border: 1px solid rgba(16,43,38,.2); background: #FBF9F3; color: var(--contest-ink); }
+.registration-upload-card form small { color: var(--contest-muted); font-size: 11px; }
