@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/admin/receipt")({
       if (!DB || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return json({ error: "التخزين غير متاح" }, 503);
       const id = new URL(request.url).searchParams.get("id") ?? "";
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "طلب غير صحيح" }, 400);
-      const kind = new URL(request.url).searchParams.get("kind") === "cash" ? "cash" : "transfer";
+      const kind = new URL(request.url).searchParams.get("kind") ?? "registration";
       const row = kind === "cash"
         ? await DB.prepare("SELECT cash_receipt_key AS receipt_key FROM registrations WHERE id = ?").bind(id).first<{receipt_key:string|null}>()
         : await DB.prepare("SELECT receipt_key FROM registrations WHERE id = ?").bind(id).first<{receipt_key:string|null}>();
