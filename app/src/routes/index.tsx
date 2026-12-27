@@ -119,7 +119,7 @@ function Index() {
           <div className="form-heading"><span>استمارة المتسابق</span><span>الحقول ذات النجمة مطلوبة</span></div>
           <div className="form-grid">
             <label>اسم المتسابق بالكامل <em>*</em><input name="competitor_name" required minLength={3} maxLength={100} autoComplete="name" placeholder="الاسم رباعي" /></label>
-            <label>اسم ولي الأمر <em>*</em><input name="guardian_name" required minLength={3} maxLength={100} placeholder="اسم ولي الأمر" /></label>
+            <label>اسم المحفظ <em>*</em><input name="guardian_name" required minLength={3} maxLength={100} placeholder="اسم المحفظ" /></label>
             <label>رقم الهاتف للتواصل <em>*</em><input name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /></label>
             <label>القرية أو محل الإقامة <em>*</em><input name="village" required minLength={2} maxLength={100} placeholder="اسم القرية" /></label>
             <label>العمر <em>*</em><input name="age" type="number" min="4" max="100" required placeholder="العمر بالسنوات" /></label>
