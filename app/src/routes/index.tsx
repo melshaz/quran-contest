@@ -17,6 +17,9 @@ function Index() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<Submission | null>(null);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
+  const [receiptUploaded, setReceiptUploaded] = useState(false);
+  const [receiptError, setReceiptError] = useState("");
   const selected = useMemo(() => levels.find((level) => level.id === selectedLevel), [levels, selectedLevel]);
 
   useEffect(() => {
@@ -46,11 +49,31 @@ function Index() {
       const result = await response.json() as Submission & { error?: string };
       if (!response.ok) throw new Error(result.error ?? "تعذر إرسال الطلب.");
       setSuccess(result);
+      setReceiptUploaded(false);
+      setReceiptError("");
       form.reset();
-      setSelectedLevel(levels[0]?.id ?? "");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
     } finally { setSending(false); }
+  }
+
+  async function submitReceipt(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!success) return;
+    setReceiptError("");
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    data.set("reference_code", success.reference_code);
+    setUploadingReceipt(true);
+    try {
+      const response = await fetch("/api/cash-followup", { method: "POST", body: data });
+      const result = await response.json() as { success?: boolean; error?: string; message?: string };
+      if (!response.ok) throw new Error(result.error ?? "تعذر رفع الاستمارة.");
+      setReceiptUploaded(true);
+      form.reset();
+    } catch (cause) {
+      setReceiptError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
+    } finally { setUploadingReceipt(false); }
   }
 
   return (
@@ -105,9 +128,9 @@ function Index() {
         <div className="registration-intro">
           <p className="section-kicker">خطوة المشاركة</p>
           <h2>ابدأ التسجيل.</h2>
-          <p>اختر المستوى ليظهر رقم التسجيل المتوقع فورًا، ثم أكمل البيانات وارفع صورة الاستمارة لإتمام التسجيل.</p><div className="privacy-note"><p><strong>شروط ومواعيد التقديم:</strong> يبدأ التقديم يوم 5/1/2027 لمدة 10 أيام فقط. الحد الأقصى للعمر 18 سنة، ويُستثنى من زاد عمره على 18 سنة بشرط ألا يكون من خريجي الأزهر الشريف. يجب إرفاق صورة الاستمارة مكتوبًا عليها رقم التسجيل أثناء التسجيل.</p></div>
+          <p>اختر المستوى وأكمل بياناتك أولًا. بعد حفظ البيانات سيظهر رقم تسجيلك، ثم أرفق صورة الاستمارة مكتوبًا عليها هذا الرقم.</p><div className="privacy-note"><p><strong>شروط ومواعيد التقديم:</strong> يبدأ التقديم يوم 5/1/2027 لمدة 10 أيام فقط. الحد الأقصى للعمر 18 سنة، ويُستثنى من زاد عمره على 18 سنة بشرط ألا يكون من خريجي الأزهر الشريف. بعد تسجيل البيانات بنجاح، أرفق صورة الاستمارة واكتب عليها رقم التسجيل الذي سيظهر لك.</p></div>
           <div className="privacy-note"><span aria-hidden="true">◇</span><p>تُستخدم البيانات لمراجعة طلب المشاركة والتواصل بشأن المسابقة فقط.</p></div>
-          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>رقم التسجيل المتوقع: <span dir="ltr">{selected.next_reference_code || "..."}</span></b><small>يُثبت الرقم نهائيًا عند نجاح رفع الاستمارة وإتمام التسجيل.</small></div>}
+          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><small>سيظهر رقم التسجيل النهائي بعد حفظ بياناتك.</small></div>}
         </div>
         <form className="registration-form" onSubmit={submitRegistration}>
           <div className="form-heading"><span>استمارة المتسابق</span><span>الحقول ذات النجمة مطلوبة</span></div>
@@ -125,11 +148,13 @@ function Index() {
               {levels.length === 0 ? <option value="">لم تُضف مستويات بعد</option> : levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
             </select>
           </div>
-          <div className="form-field-block"><label htmlFor="registration_receipt">صورة الاستمارة مكتوبًا عليها رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><small>ارفع صورة JPG أو PNG أو ملف PDF، بحد أقصى 5 ميجابايت. الرقم الظاهر أعلاه هو الرقم المتوقع، وسيظهر الرقم النهائي بعد نجاح التسجيل.</small></div>
-          <p className="cash-note">لا توجد رسوم تسجيل أو خيارات سداد إلكتروني. لن يكتمل التسجيل دون إرفاق صورة الاستمارة.</p>
+          
+          <p className="cash-note">لا توجد رسوم تسجيل أو خيارات سداد إلكتروني. بعد ظهور رقم التسجيل، يجب إرفاق صورة الاستمارة مكتوبًا عليها الرقم لاستكمال إجراءات التقديم.</p>
           <label className="consent-line"><input type="checkbox" required /><span>أقر بصحة البيانات المدخلة وأوافق على استخدامها لأغراض المسابقة.</span></label>
           {error && <p className="form-error" role="alert">{error}</p>}
-          {success && <div className="form-success" role="status"><strong>تم استلام طلبك بنجاح</strong><p>{success.message}</p><span>رقم الطلب: <b dir="ltr">{success.reference_code}</b></span><small>احتفظ برقم الطلب لمتابعة التسجيل.</small></div>}
+          {success && <div className="form-success" role="status"><strong>تم تسجيل بياناتك بنجاح</strong><p>{success.message}</p><span>رقم تسجيلك: <b dir="ltr">{success.reference_code}</b></span><p><strong>الخطوة التالية:</strong> اكتب رقم التسجيل الموضح أعلاه على صورة الاستمارة، ثم أرفقها من النموذج التالي.</p>
+            {receiptUploaded ? <p><strong>تم إرفاق الاستمارة بنجاح.</strong> طلبك الآن مكتمل وجاهز لمراجعة اللجنة.</p> : <form onSubmit={submitReceipt} style={{display:"grid",gap:12,marginTop:16}}><label htmlFor="registration_receipt">إرفاق صورة الاستمارة بعد كتابة رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><label htmlFor="receipt_phone">رقم هاتف ولي الأمر المسجل <em>*</em></label><input id="receipt_phone" name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{receiptError && <p className="form-error" role="alert">{receiptError}</p>}<button className="submit-registration" type="submit" disabled={uploadingReceipt}>{uploadingReceipt ? "جارٍ رفع الاستمارة..." : "إرفاق الاستمارة وإتمام الطلب"} <span aria-hidden="true">↗</span></button></form>}
+            <small>احتفظ برقم التسجيل لمتابعة طلبك.</small></div>}
           <button className="submit-registration" type="submit" disabled={sending || levels.length === 0}>{sending ? "جارٍ إرسال الطلب..." : "إرسال الطلب"} <span aria-hidden="true">↗</span></button>
           
         </form>
@@ -138,7 +163,7 @@ function Index() {
       <section className="faq-section">
         <div><p className="section-kicker">معلومات مهمة</p><h2>قبل إرسال الطلب.</h2></div>
         <div className="faq-list">
-          <details><summary>كيف أرفع صورة الاستمارة؟</summary><p>اختر المستوى أولًا لمعرفة رقم التسجيل المتوقع، واكتب الرقم على صورة الاستمارة ثم ارفعها ضمن نموذج التسجيل.</p></details>
+          <details><summary>كيف أرفع صورة الاستمارة؟</summary><p>أكمل بياناتك أولًا، ثم سيظهر رقم التسجيل النهائي. اكتبه على صورة الاستمارة وأرفقها في الخطوة التالية على الصفحة نفسها.</p></details>
           <details><summary>كيف أتابع حالة التسجيل؟</summary><p>احتفظ برقم الطلب الذي يظهر بعد الإرسال، وتواصل مع إدارة الجمعية عند إعلان وسيلة المتابعة الرسمية.</p></details>
           <details><summary>ماذا أفعل إذا لم يظهر مستوى مناسب؟</summary><p>تُعرض المستويات بعد اعتمادها من اللجنة. إذا لم تظهر، فهذا يعني أن إدارة المسابقة لم تفعّلها بعد.</p></details>
         </div>
