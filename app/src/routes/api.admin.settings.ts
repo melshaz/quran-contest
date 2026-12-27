@@ -16,6 +16,16 @@ export const Route = createFileRoute("/api/admin/settings")({
       const denied = await adminGuard(request); if (denied) return denied;
       const { DB } = bindings(); if (!DB) return json({ error: "قاعدة البيانات غير مفعلة" }, 503);
       let body: Record<string, unknown>; try { body = await request.json() as Record<string, unknown>; } catch { return json({ error: "بيانات غير صحيحة" }, 400); }
+      if (body.action === "clear_transfer_settings") {
+        const clearSecret = bindings().PAYMENT_SETTINGS_CLEAR_SECRET;
+        if (!clearSecret) return json({ error: "لم يتم إعداد كلمة مرور تفريغ بيانات التحويل في أسرار Cloudflare." }, 503);
+        if (typeof body.clear_password !== "string" || body.clear_password !== clearSecret) return json({ error: "كلمة المرور الخاصة بتفريغ البيانات غير صحيحة." }, 401);
+        await DB.batch([
+          DB.prepare("INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES ('transfer_instructions', '', CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value='', updated_at=CURRENT_TIMESTAMP"),
+          DB.prepare("INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES ('transfer_enabled', 'false', CURRENT_TIMESTAMP) ON CONFLICT(setting_key) DO UPDATE SET setting_value='false', updated_at=CURRENT_TIMESTAMP"),
+        ]);
+        return json({ success: true, cleared: true });
+      }
       const instructions = typeof body.transfer_instructions === "string" ? body.transfer_instructions.trim().slice(0, 1200) : "";
       const enabled = body.transfer_enabled === true;
       if (enabled && instructions.length < 10) return json({ error: "أدخل بيانات التحويل المعتمدة قبل تفعيل التحويل الإلكتروني." }, 400);
