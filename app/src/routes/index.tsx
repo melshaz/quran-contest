@@ -141,11 +141,6 @@ function Index() {
         </form>
       </section>
 
-      <section className="payment-section" id="payment">
-        <div className="payment-title"><p className="section-kicker">بيانات التحويل</p><h2>بيانات التحويل عبر إنستا باي.</h2><p>بنك مصر – إنستا باي</p><p dir="ltr" style={{fontWeight:700,letterSpacing:"0.04em"}}>01116128459</p></div>
-        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>بعد التسجيل، يكتب المتسابق رقم التسجيل على صورة الاستمارة بوضوح، ثم يرفعها من صفحة متابعة الطلب.</p><small>تراجع اللجنة صورة الاستمارة بعد رفعها.</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>تتم مراجعة الطلب من اللجنة.</small></article></div>
-      </section>
-
       <section className="faq-section">
         <div><p className="section-kicker">معلومات مهمة</p><h2>قبل إرسال الطلب.</h2></div>
         <div className="faq-list">
