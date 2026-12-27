@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/admin/export")({
         const columns = [
           ["رقم التسجيل", "reference_code"],
           ["اسم المتسابق", "competitor_name"],
-          ["اسم ولي الأمر", "guardian_name"],
+          ["اسم المحفظ", "guardian_name"],
           ["رقم الهاتف", "phone"],
           ["القرية", "village"],
           ["العمر", "age"],
