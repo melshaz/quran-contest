@@ -66,7 +66,7 @@ function Index() {
 
       <div id="top" className="hero-wrap">
         <ScrollScrub scenes={scrollScrubScenes} theme={scrollScrubTheme} />
-        <div className="hero-bottomline"><span>كفر الشيخ شحاتة والقرى المجاورة</span><span>مسابقة سنوية لحفظ القرآن الكريم</span></div>
+        <div className="hero-bottomline"><span>كفر الشيخ شحاتة</span><span>مسابقة سنوية لحفظ القرآن الكريم</span></div>
       </div>
 
       <section className="journey-section" id="journey">
@@ -74,7 +74,7 @@ function Index() {
         <div className="journey-copy">
           <p className="section-kicker">رحلة الإتقان</p>
           <h2>لكل حافظ طريق، ولكل مجتهد فرصة.</h2>
-          <p className="section-lead">تفتح المسابقة باب المشاركة لأبناء كفر الشيخ شحاتة والقرى المجاورة، في أجواء تشجع على الحفظ والمراجعة وحسن التلاوة.</p>
+          <p className="section-lead">تفتح المسابقة باب المشاركة لأبناء كفر الشيخ شحاتة، في أجواء تشجع على الحفظ والمراجعة وحسن التلاوة.</p>
           <div className="journey-steps">
             <div><img src="/assets/brand/icon-01.png" alt="" role="presentation"/><b>١</b><span>اختر المستوى المناسب</span></div>
             <div><img src="/assets/brand/icon-03.png" alt="" role="presentation"/><b>٢</b><span>أكمل بيانات المتسابق</span></div>
