@@ -111,7 +111,7 @@ function Index() {
         <div className="registration-intro">
           <p className="section-kicker">خطوة المشاركة</p>
           <h2>ابدأ التسجيل.</h2>
-          <p>أدخل البيانات الأساسية بدقة. ستتلقى رقم طلب تحتفظ به لمتابعة حالة التسجيل مع اللجنة.</p>
+          <p>أدخل البيانات الأساسية بدقة. ستتلقى رقم تسجيل تحتفظ به لمتابعة طلبك مع اللجنة.</p><div className="privacy-note"><p><strong>شروط ومواعيد التقديم:</strong> يبدأ التقديم يوم 5/1/2027 لمدة 10 أيام فقط. الحد الأقصى للعمر 18 سنة، ويُستثنى من زاد عمره على 18 سنة بشرط ألا يكون من خريجي الأزهر الشريف. يجب رفع صورة الاستمارة بعد كتابة رقم التسجيل عليها بوضوح من صفحة متابعة الطلب.</p></div>
           <div className="privacy-note"><span aria-hidden="true">◇</span><p>تُستخدم البيانات لمراجعة طلب المشاركة والتواصل بشأن المسابقة فقط.</p></div>
           {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>المشاركة في المسابقة</b></div>}
         </div>
@@ -143,7 +143,7 @@ function Index() {
 
       <section className="payment-section" id="payment">
         <div className="payment-title"><p className="section-kicker">تأكيد السداد</p><h2>سداد واضح ومراجع.</h2><p>تحرص اللجنة على مراجعة كل طلب وإثبات السداد قبل اعتماد المشاركة.</p></div>
-        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>{siteSettings.transfer_enabled ? siteSettings.transfer_instructions : "بعد التسجيل، اكتب رقم التسجيل على صورة الاستمارة وارفعها من صفحة متابعة الطلب."} يُرفق المتسابق صورة الإيصال مع الطلب، ثم تراجع اللجنة الإيصال قبل اعتماد السداد.</p><small>{siteSettings.transfer_enabled ? "الحالة بعد الإرسال: بانتظار المراجعة" : "التحويل غير مفعل حاليًا"}</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>الحالة بعد الرفع: بانتظار مراجعة اللجنة</small></article></div>
+        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>{siteSettings.transfer_enabled ? siteSettings.transfer_instructions : "بعد التسجيل، اكتب رقم التسجيل على صورة الاستمارة وارفعها من صفحة متابعة الطلب."} يرفع المتسابق صورة الاستمارة بعد كتابة رقم التسجيل عليها، ثم تراجعها اللجنة.</p><small>{siteSettings.transfer_enabled ? "الحالة بعد الرفع: بانتظار مراجعة اللجنة" : "التحويل غير مفعل حاليًا"}</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>الحالة بعد الرفع: بانتظار مراجعة اللجنة</small></article></div>
       </section>
 
       <section className="faq-section">
