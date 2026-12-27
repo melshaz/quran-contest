@@ -38,14 +38,14 @@ export const Route = createFileRoute("/api/registration")({
       const competitor = value("competitor_name");
       const guardian = value("guardian_name");
       const phone = value("phone").replace(/[\s-]/g, "");
-      const village = value("village");
+      const memorizerPhone = value("village").replace(/[\\s-]/g, "");
       const levelId = value("level_id");
       const payment = "cash";
       const graduateText = value("is_azhar_graduate");
       const isAzharGraduate = graduateText === "yes";
       const ageText = value("age");
       const schoolYear = value("school_year").slice(0, 80);
-      if (competitor.length < 3 || competitor.length > 100 || guardian.length < 3 || guardian.length > 100 || village.length < 2 || village.length > 100 || !/^01[0125][0-9]{8}$/.test(phone) || !levelId || !["yes", "no"].includes(graduateText)) {
+      if (competitor.length < 3 || competitor.length > 100 || guardian.length < 3 || guardian.length > 100 || !/^01[0125][0-9]{8}$/.test(memorizerPhone) || !/^01[0125][0-9]{8}$/.test(phone) || !levelId || !["yes", "no"].includes(graduateText)) {
         return json({ error: "يرجى مراجعة البيانات المطلوبة والتأكد من صحة رقم الهاتف المصري." }, 400);
       }
       const age = ageText ? Number(ageText) : null;
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/registration")({
       const paymentStatus = "cash_due";
       try {
         await DB.prepare(`INSERT INTO registrations (id, reference_code, competitor_name, guardian_name, phone, village, age, school_year, level_id, level_name_snapshot, fee_piasters, payment_method, receipt_key, payment_status, is_azhar_graduate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-          .bind(id, code, competitor, guardian, phone, village, age, schoolYear, level.id, level.name, 0, payment, receiptKey, paymentStatus, isAzharGraduate ? 1 : 0).run();
+          .bind(id, code, competitor, guardian, phone, memorizerPhone, age, schoolYear, level.id, level.name, 0, payment, receiptKey, paymentStatus, isAzharGraduate ? 1 : 0).run();
       } catch {
         return json({ error: "تعذر حفظ الطلب. يرجى المحاولة مرة أخرى." }, 500);
       }
