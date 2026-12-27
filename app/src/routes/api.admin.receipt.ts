@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/admin/receipt")({
       const row = kind === "cash"
         ? await DB.prepare("SELECT cash_receipt_key AS receipt_key FROM registrations WHERE id = ?").bind(id).first<{receipt_key:string|null}>()
         : await DB.prepare("SELECT receipt_key FROM registrations WHERE id = ?").bind(id).first<{receipt_key:string|null}>();
-      if (!row?.receipt_key) return json({ error: "لا يوجد مستند لهذا الطلب" }, 404);
+      if (!row?.receipt_key) return json({ error: "لا توجد صورة استمارة لهذا الطلب" }, 404);
       const path = row.receipt_key.split("/").map(encodeURIComponent).join("/");
       const endpoint = `${SUPABASE_URL.replace(/\/+$/, "")}/storage/v1/object/authenticated/contest-receipts/${path}`;
       const object = await fetch(endpoint, { headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` } });
