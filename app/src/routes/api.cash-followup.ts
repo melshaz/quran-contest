@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/cash-followup")({
       const code = String(form.get("reference_code") ?? "").trim().toUpperCase();
       const phone = String(form.get("phone") ?? "").replace(/[\s-]/g, "");
       const file = form.get("receipt");
-      if (!/^QK-[A-HJ-NP-Z2-9]{8}$/.test(code) || !/^01[0125][0-9]{8}$/.test(phone)) return json({ error: "أدخل رقم الطلب ورقم الهاتف المسجل بصورة صحيحة." }, 400);
+      if (!/^(?:[A-G][1-9][0-9]*|QK-[A-HJ-NP-Z2-9]{8})$/.test(code) || !/^01[0125][0-9]{8}$/.test(phone)) return json({ error: "أدخل رقم الطلب ورقم الهاتف المسجل بصورة صحيحة." }, 400);
       if (!(file instanceof File) || !(await validateReceipt(file))) return json({ error: "أرفق مستندًا بصيغة JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت." }, 400);
       const row = await DB.prepare("SELECT id, payment_method, payment_status, cash_receipt_key FROM registrations WHERE reference_code = ? AND phone = ?").bind(code, phone).first<{id:string;payment_method:string;payment_status:string;cash_receipt_key:string|null}>();
       if (!row) return json({ error: "لم نعثر على طلب مطابق. تحقق من رقم الطلب والهاتف." }, 404);
