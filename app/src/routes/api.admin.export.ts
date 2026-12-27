@@ -79,7 +79,7 @@ export const Route = createFileRoute("/api/admin/export")({
 ${worksheets.join("")}
 </Workbook>`;
 
-        return new Response("\\uFEFF" + workbook, {
+        return new Response("\uFEFF" + workbook, {
           headers: {
             "Content-Type": "application/vnd.ms-excel; charset=utf-8",
             "Content-Disposition": 'attachment; filename="contest-registrations-by-level.xml"',
