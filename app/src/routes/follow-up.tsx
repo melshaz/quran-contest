@@ -41,7 +41,7 @@ function FollowUp() {
       {result && <section role="status" style={{marginTop:24,padding:18,borderRadius:12,background:"#f7f5ee",lineHeight:1.9}}>
         <h2 style={{fontSize:21,marginTop:0}}>نتيجة متابعة الطلب</h2>
         <p>رقم التسجيل: <strong dir="ltr">{result.reference_code}</strong></p>
-        {result.receipt_uploaded ? <><p style={{color:"seagreen"}}><strong>التسجيل مكتمل: تم استلام صورة الاستمارة.</strong></p>{result.receipt_url?.toLowerCase().includes(".pdf") ? <a href={result.receipt_url} target="_blank" rel="noreferrer">فتح ملف الاستمارة</a> : <a href={result.receipt_url} target="_blank" rel="noreferrer"><img src={result.receipt_url} alt="صورة الاستمارة المرفوعة" style={{display:"block",maxWidth:"100%",maxHeight:520,objectFit:"contain",marginTop:12,borderRadius:8}} /></a>}</> : <p style={{color:"#9a5b16"}}><strong>التسجيل غير مكتمل بعد: لم تصل صورة الاستمارة.</strong> ارجع إلى صفحة التسجيل وأكمل خطوة إرفاق الاستمارة.</p>}
+        {result.receipt_uploaded ? <><p style={{color:"seagreen"}}><strong>التسجيل مكتمل: تم استلام صورة الاستمارة.</strong></p><iframe src={result.receipt_url} title="الاستمارة المرفوعة" style={{display:"block",width:"100%",height:540,border:0,marginTop:12,borderRadius:8,background:"white"}} /></> : <p style={{color:"#9a5b16"}}><strong>التسجيل غير مكتمل بعد: لم تصل صورة الاستمارة.</strong> ارجع إلى صفحة التسجيل وأكمل خطوة إرفاق الاستمارة.</p>}
       </section>}
     </div>
   </main>;
