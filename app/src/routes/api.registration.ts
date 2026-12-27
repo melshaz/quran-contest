@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/registration")({
     POST: async ({ request }) => {
       if (!originAllowed(request)) return json({ error: "طلب غير مسموح" }, 403);
       const { DB, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = bindings();
-      if (!DB || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return json({ error: "التسجيل غير متاح حاليًا. يرجى مراجعة إدارة المسابقة." }, 503);
+      if (!DB) return json({ error: "قاعدة بيانات التسجيل غير متاحة حاليًا. يرجى مراجعة إدارة المسابقة." }, 503);
       const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
       const ipHash = await hashIp(ip);
       await DB.prepare("DELETE FROM registration_limits WHERE created_at < datetime('now', '-1 day')").run();
