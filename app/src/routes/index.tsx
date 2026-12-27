@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
 import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
-type Level = { id: string; name: string; description: string };
+type Level = { id: string; name: string; description: string; next_reference_code?: string };
 type Submission = { success: boolean; reference_code: string; message: string };
 
 
@@ -105,9 +105,9 @@ function Index() {
         <div className="registration-intro">
           <p className="section-kicker">خطوة المشاركة</p>
           <h2>ابدأ التسجيل.</h2>
-          <p>أدخل البيانات الأساسية بدقة. ستتلقى رقم تسجيل تحتفظ به لمتابعة طلبك مع اللجنة.</p><div className="privacy-note"><p><strong>شروط ومواعيد التقديم:</strong> يبدأ التقديم يوم 5/1/2027 لمدة 10 أيام فقط. الحد الأقصى للعمر 18 سنة، ويُستثنى من زاد عمره على 18 سنة بشرط ألا يكون من خريجي الأزهر الشريف. يجب رفع صورة الاستمارة بعد كتابة رقم التسجيل عليها بوضوح من صفحة متابعة الطلب.</p></div>
+          <p>اختر المستوى ليظهر رقم التسجيل المتوقع فورًا، ثم أكمل البيانات وارفع صورة الاستمارة لإتمام التسجيل.</p><div className="privacy-note"><p><strong>شروط ومواعيد التقديم:</strong> يبدأ التقديم يوم 5/1/2027 لمدة 10 أيام فقط. الحد الأقصى للعمر 18 سنة، ويُستثنى من زاد عمره على 18 سنة بشرط ألا يكون من خريجي الأزهر الشريف. يجب إرفاق صورة الاستمارة مكتوبًا عليها رقم التسجيل أثناء التسجيل.</p></div>
           <div className="privacy-note"><span aria-hidden="true">◇</span><p>تُستخدم البيانات لمراجعة طلب المشاركة والتواصل بشأن المسابقة فقط.</p></div>
-          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>المشاركة في المسابقة</b></div>}
+          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>رقم التسجيل المتوقع: <span dir="ltr">{selected.next_reference_code || "..."}</span></b><small>يُثبت الرقم نهائيًا عند نجاح رفع الاستمارة وإتمام التسجيل.</small></div>}
         </div>
         <form className="registration-form" onSubmit={submitRegistration}>
           <div className="form-heading"><span>استمارة المتسابق</span><span>الحقول ذات النجمة مطلوبة</span></div>
@@ -125,8 +125,8 @@ function Index() {
               {levels.length === 0 ? <option value="">لم تُضف مستويات بعد</option> : levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
             </select>
           </div>
-          <div className="transfer-instructions"><strong>إرفاق صورة الاستمارة</strong><p>بعد إرسال طلب التسجيل وظهور رقم التسجيل، انتقل إلى صفحة «متابعة الطلب»، واكتب رقم التسجيل على صورة الاستمارة ثم ارفع الصورة للمراجعة.</p><Link to="/follow-up">الانتقال إلى متابعة الطلب</Link></div>
-          <p className="cash-note">لا توجد رسوم تسجيل أو خيارات سداد إلكتروني. المطلوب رفع صورة الاستمارة مكتوبًا عليها رقم التسجيل.</p>
+          <div className="form-field-block"><label htmlFor="registration_receipt">صورة الاستمارة مكتوبًا عليها رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><small>ارفع صورة JPG أو PNG أو ملف PDF، بحد أقصى 5 ميجابايت. الرقم الظاهر أعلاه هو الرقم المتوقع، وسيظهر الرقم النهائي بعد نجاح التسجيل.</small></div>
+          <p className="cash-note">لا توجد رسوم تسجيل أو خيارات سداد إلكتروني. لن يكتمل التسجيل دون إرفاق صورة الاستمارة.</p>
           <label className="consent-line"><input type="checkbox" required /><span>أقر بصحة البيانات المدخلة وأوافق على استخدامها لأغراض المسابقة.</span></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {success && <div className="form-success" role="status"><strong>تم استلام طلبك بنجاح</strong><p>{success.message}</p><span>رقم الطلب: <b dir="ltr">{success.reference_code}</b></span><small>احتفظ برقم الطلب لمتابعة التسجيل.</small></div>}
@@ -138,7 +138,7 @@ function Index() {
       <section className="faq-section">
         <div><p className="section-kicker">معلومات مهمة</p><h2>قبل إرسال الطلب.</h2></div>
         <div className="faq-list">
-          <details><summary>كيف أرفع صورة الاستمارة؟</summary><p>بعد إرسال التسجيل، اكتب رقم التسجيل على صورة الاستمارة، ثم افتح صفحة متابعة الطلب وأرفق الصورة مع رقم التسجيل ورقم الهاتف.</p></details>
+          <details><summary>كيف أرفع صورة الاستمارة؟</summary><p>اختر المستوى أولًا لمعرفة رقم التسجيل المتوقع، واكتب الرقم على صورة الاستمارة ثم ارفعها ضمن نموذج التسجيل.</p></details>
           <details><summary>كيف أتابع حالة التسجيل؟</summary><p>احتفظ برقم الطلب الذي يظهر بعد الإرسال، وتواصل مع إدارة الجمعية عند إعلان وسيلة المتابعة الرسمية.</p></details>
           <details><summary>ماذا أفعل إذا لم يظهر مستوى مناسب؟</summary><p>تُعرض المستويات بعد اعتمادها من اللجنة. إذا لم تظهر، فهذا يعني أن إدارة المسابقة لم تفعّلها بعد.</p></details>
         </div>
