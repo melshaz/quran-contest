@@ -65,6 +65,6 @@ function Committee() {
   {(row.cash_receipt_key || row.receipt_key) ? <a href={`/api/admin/receipt?id=${encodeURIComponent(row.id)}&kind=${row.receipt_key ? "registration" : "cash"}`} target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,padding:"6px 10px",border:"1px solid tan",borderRadius:10,color:"saddlebrown",textDecoration:"none",fontSize:13}}>
     <img src={`/api/admin/receipt?id=${encodeURIComponent(row.id)}&kind=${row.cash_receipt_key ? "cash" : "transfer"}`} alt="معاينة الاستمارة" style={{width:54,height:54,objectFit:"cover",borderRadius:6,background:"ivory"}} onError={(event)=>{event.currentTarget.style.display="none";}} />
     <span>عرض الاستمارة المرفوعة ↗</span>
-  </a> : <span style={{fontSize:13,color:"#888"}}>لم تُرفع الاستمارة بعد</span>}
+  </a> : <span style={{fontSize:13,color:"gray"}}>لم تُرفع الاستمارة بعد</span>}
 </div><p>اسم المحفظ: {row.guardian_name} · هاتف المحفظ: {row.village} · هاتف ولي الأمر: {row.phone}</p><div className="record-meta"><span>{row.level_name_snapshot}</span><span>العمر: {row.age ?? "—"}</span><span>{row.age !== null && row.age > 18 ? (row.is_azhar_graduate ? "خريج أزهر" : "غير خريج أزهر") : "ضمن السن المعتاد"}</span><span>الطلب: {row.registration_status}</span></div></article>)}</div></>}</section></main>;
 }
