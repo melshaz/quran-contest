@@ -5,6 +5,7 @@ import type { D1Database } from "@cloudflare/workers-types";
 type AppEnv = {
   DB?: D1Database;
   CONTEST_ADMIN_SECRET?: string;
+  PAYMENT_SETTINGS_CLEAR_SECRET?: string;
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   HF_ENV?: string;
