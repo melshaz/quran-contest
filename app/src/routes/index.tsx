@@ -51,7 +51,6 @@ function Index() {
       setSuccess(result);
       setReceiptUploaded(false);
       setReceiptError("");
-      form.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
     } finally { setSending(false); }
@@ -70,7 +69,6 @@ function Index() {
       const result = await response.json() as { success?: boolean; error?: string; message?: string };
       if (!response.ok) throw new Error(result.error ?? "تعذر رفع الاستمارة.");
       setReceiptUploaded(true);
-      form.reset();
     } catch (cause) {
       setReceiptError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
     } finally { setUploadingReceipt(false); }
@@ -132,7 +130,7 @@ function Index() {
           <div className="privacy-note"><span aria-hidden="true">◇</span><p>تُستخدم البيانات لمراجعة طلب المشاركة والتواصل بشأن المسابقة فقط.</p></div>
           {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><small>سيظهر رقم التسجيل النهائي بعد حفظ بياناتك.</small></div>}
         </div>
-        <form className="registration-form" onSubmit={submitRegistration}>
+        {!success && <form className="registration-form" onSubmit={submitRegistration}>
           <div className="form-heading"><span>استمارة المتسابق</span><span>الحقول ذات النجمة مطلوبة</span></div>
           <div className="form-grid">
             <label>اسم المتسابق بالكامل <em>*</em><input name="competitor_name" required minLength={3} maxLength={100} autoComplete="name" placeholder="الاسم رباعي" /></label>
@@ -155,7 +153,7 @@ function Index() {
 
           <button className="submit-registration" type="submit" disabled={sending || levels.length === 0}>{sending ? "جارٍ إرسال الطلب..." : "إرسال الطلب"} <span aria-hidden="true">↗</span></button>
           
-        </form>
+        </form>}
         {success && <div className="form-success" role="status"><strong>تم تسجيل بياناتك بنجاح</strong><p>{success.message}</p><span>رقم تسجيلك: <b dir="ltr">{success.reference_code}</b></span><p><strong>الخطوة التالية:</strong> اكتب رقم التسجيل الموضح أعلاه على صورة الاستمارة، ثم أرفقها من النموذج التالي.</p>
             {receiptUploaded ? <p><strong>تم إرفاق الاستمارة بنجاح.</strong> طلبك الآن مكتمل وجاهز لمراجعة اللجنة.</p> : <form onSubmit={submitReceipt} style={{display:"grid",gap:12,marginTop:16}}><label htmlFor="registration_receipt">إرفاق صورة الاستمارة بعد كتابة رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><label htmlFor="receipt_phone">رقم هاتف ولي الأمر المسجل <em>*</em></label><input id="receipt_phone" name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{receiptError && <p className="form-error" role="alert">{receiptError}</p>}<button className="submit-registration" type="submit" disabled={uploadingReceipt}>{uploadingReceipt ? "جارٍ رفع الاستمارة..." : "إرفاق الاستمارة وإتمام الطلب"} <span aria-hidden="true">↗</span></button></form>}
             <small>احتفظ برقم التسجيل لمتابعة طلبك.</small></div>}
