@@ -5,7 +5,6 @@ import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
 type Level = { id: string; name: string; description: string };
 type Submission = { success: boolean; reference_code: string; message: string };
-type SiteSettings = { transfer_enabled: boolean; transfer_instructions: string };
 
 
 
@@ -14,9 +13,7 @@ export const Route = createFileRoute("/")({ component: Index });
 function Index() {
   const [levels, setLevels] = useState<Level[]>([]);
   const [loadingLevels, setLoadingLevels] = useState(true);
-  const [siteSettings, setSiteSettings] = useState<SiteSettings>({ transfer_enabled: false, transfer_instructions: "" });
   const [selectedLevel, setSelectedLevel] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "cash">("cash");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState<Submission | null>(null);
@@ -24,13 +21,11 @@ function Index() {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([fetch("/api/levels").then((response) => response.json()), fetch("/api/settings").then((response) => response.json())]).then(([data, settings]: [{ levels?: Level[] }, SiteSettings]) => {
+    fetch("/api/levels").then((response) => response.json()).then((data: { levels?: Level[] }) => {
       if (alive) {
         const next = data.levels ?? [];
         setLevels(next);
         setSelectedLevel(next[0]?.id ?? "");
-        setSiteSettings(settings);
-        setPaymentMethod(settings.transfer_enabled ? "transfer" : "cash");
       }
     }).catch(() => { if (alive) setError("تعذر تحميل مستويات المسابقة الآن."); }).finally(() => { if (alive) setLoadingLevels(false); });
     return () => { alive = false; };
@@ -44,7 +39,7 @@ function Index() {
     const form = event.currentTarget;
     const data = new FormData(form);
     data.set("level_id", selectedLevel);
-    data.set("payment_method", paymentMethod);
+    data.set("payment_method", "cash");
     setSending(true);
     try {
       const response = await fetch("/api/registration", { method: "POST", body: data });
@@ -52,7 +47,6 @@ function Index() {
       if (!response.ok) throw new Error(result.error ?? "تعذر إرسال الطلب.");
       setSuccess(result);
       form.reset();
-      setPaymentMethod(siteSettings.transfer_enabled ? "transfer" : "cash");
       setSelectedLevel(levels[0]?.id ?? "");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
