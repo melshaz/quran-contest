@@ -7,7 +7,7 @@ function normalizeDigits(value: string) {
 }
 
 function normalizeEgyptianPhone(value: string) {
-  let phone = normalizeDigits(value).replace(/\\D/g, "");
+  let phone = normalizeDigits(value).replace(/\D/g, "");
   if (phone.startsWith("0020")) phone = phone.slice(4);
   else if (phone.startsWith("20") && phone.length === 12) phone = phone.slice(2);
   if (phone.length === 10 && /^[125][0-9]{9}$/.test(phone)) phone = "0" + phone;
