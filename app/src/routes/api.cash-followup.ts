@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/cash-followup")({
       if (!(file instanceof File) || !(await validateReceipt(file))) return json({ error: "أرفق مستندًا بصيغة JPG أو PNG أو PDF وبحجم لا يتجاوز 5 ميجابايت." }, 400);
       const row = await DB.prepare("SELECT id, payment_method, payment_status, cash_receipt_key FROM registrations WHERE reference_code = ? AND phone = ?").bind(code, phone).first<{id:string;payment_method:string;payment_status:string;cash_receipt_key:string|null}>();
       if (!row) return json({ error: "لم نعثر على طلب مطابق. تحقق من رقم الطلب والهاتف." }, 404);
-      if (row.payment_method !== "cash") return json({ error: "رفع هذا المستند مخصص لطلبات السداد النقدي فقط." }, 400);
+      
       if (row.payment_status === "cash_received") return json({ error: "تم اعتماد استلام الرسوم لهذا الطلب بالفعل." }, 409);
       const key = `cash-receipts/${row.id}-${crypto.randomUUID()}`;
       try { await upload(key, file, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY); }
