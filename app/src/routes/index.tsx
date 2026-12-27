@@ -137,13 +137,13 @@ function Index() {
           {error && <p className="form-error" role="alert">{error}</p>}
           {success && <div className="form-success" role="status"><strong>تم استلام طلبك بنجاح</strong><p>{success.message}</p><span>رقم الطلب: <b dir="ltr">{success.reference_code}</b></span><small>احتفظ برقم الطلب لمتابعة التسجيل.</small></div>}
           <button className="submit-registration" type="submit" disabled={sending || levels.length === 0}>{sending ? "جارٍ إرسال الطلب..." : "إرسال الطلب"} <span aria-hidden="true">↗</span></button>
-          <p className="form-footnote">إرفاق الإيصال لا يعني اعتماد الدفع تلقائيًا. تعتمد اللجنة السداد بعد المراجعة.</p>
+          
         </form>
       </section>
 
       <section className="payment-section" id="payment">
-        <div className="payment-title"><p className="section-kicker">تأكيد السداد</p><h2>سداد واضح ومراجع.</h2><p>تحرص اللجنة على مراجعة كل طلب وإثبات السداد قبل اعتماد المشاركة.</p></div>
-        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>{siteSettings.transfer_enabled ? siteSettings.transfer_instructions : "بعد التسجيل، اكتب رقم التسجيل على صورة الاستمارة وارفعها من صفحة متابعة الطلب."} يرفع المتسابق صورة الاستمارة بعد كتابة رقم التسجيل عليها، ثم تراجعها اللجنة.</p><small>{siteSettings.transfer_enabled ? "الحالة بعد الرفع: بانتظار مراجعة اللجنة" : "التحويل غير مفعل حاليًا"}</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>الحالة بعد الرفع: بانتظار مراجعة اللجنة</small></article></div>
+        <div className="payment-title"><p className="section-kicker">بيانات التحويل</p><h2>بيانات التحويل عبر إنستا باي.</h2><p>بنك مصر – إنستا باي</p><p dir="ltr" style={{fontWeight:700,letterSpacing:"0.04em"}}>01116128459</p></div>
+        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>بعد التسجيل، يكتب المتسابق رقم التسجيل على صورة الاستمارة بوضوح، ثم يرفعها من صفحة متابعة الطلب.</p><small>تراجع اللجنة صورة الاستمارة بعد رفعها.</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>تتم مراجعة الطلب من اللجنة.</small></article></div>
       </section>
 
       <section className="faq-section">
