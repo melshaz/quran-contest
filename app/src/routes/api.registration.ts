@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "../lib/bindings.server";
-import { hashIp, json, originAllowed, referenceCode, validateReceipt } from "../lib/contest-api.server";
+import { hashIp, json, originAllowed } from "../lib/contest-api.server";
 
 async function uploadReceipt(key: string, file: File, url: string, secret: string) {
   const endpoint = `${url.replace(/\/+$/, "")}/storage/v1/object/contest-receipts/${key.split("/").map(encodeURIComponent).join("/")}`;
@@ -54,9 +54,24 @@ export const Route = createFileRoute("/api/registration")({
       if (!level) return json({ error: "المستوى المختار غير متاح. حدّث الصفحة وحاول مرة أخرى." }, 400);
       if (age !== null && ((level.age_min !== null && age < level.age_min) || (level.age_max !== null && age > level.age_max))) return json({ error: "العمر لا يتوافق مع المستوى المختار" }, 400);
 
+      const levelPrefixes: Record<string, string> = {
+        "quran-level-01": "A",
+        "quran-level-02": "B",
+        "quran-level-03": "C",
+        "quran-level-04": "D",
+        "quran-level-05": "E",
+        "quran-level-06": "F",
+        "quran-level-07": "G",
+      };
+      const prefix = levelPrefixes[level.id];
+      if (!prefix) return json({ error: "تعذر تحديد رمز المستوى المختار." }, 400);
+      const sequence = await DB.prepare(
+        "INSERT INTO registration_counters (level_id, last_number) VALUES (?, 1) ON CONFLICT(level_id) DO UPDATE SET last_number = last_number + 1 RETURNING last_number"
+      ).bind(level.id).first<{ last_number: number }>();
+      if (!sequence) return json({ error: "تعذر إنشاء رقم التسجيل. حاول مرة أخرى." }, 500);
       const receiptKey: string | null = null;
       const id = crypto.randomUUID();
-      const code = referenceCode();
+      const code = `${prefix}${sequence.last_number}`;
       const paymentStatus = "cash_due";
       try {
         await DB.prepare(`INSERT INTO registrations (id, reference_code, competitor_name, guardian_name, phone, village, age, school_year, level_id, level_name_snapshot, fee_piasters, payment_method, receipt_key, payment_status, is_azhar_graduate) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
