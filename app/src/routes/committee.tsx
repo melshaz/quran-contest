@@ -15,8 +15,6 @@ function Committee() {
   const [levels, setLevels] = useState<Level[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [tab, setTab] = useState<"registrations" | "levels" | "settings">("registrations");
-  const [transferEnabled, setTransferEnabled] = useState(false);
-  const [transferInstructions, setTransferInstructions] = useState("");
   const [clearPassword, setClearPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [levelName, setLevelName] = useState("");
@@ -26,15 +24,14 @@ function Committee() {
   const [ageMax, setAgeMax] = useState("");
 
   async function refresh() {
-    const [session, levelData, registrationData, settingsData] = await Promise.all([
+    const [session, levelData, registrationData] = await Promise.all([
       fetch("/api/admin/session").then((r) => r.json()),
       fetch("/api/admin/levels").then((r) => r.json()),
       fetch("/api/admin/registrations").then((r) => r.json()),
-      fetch("/api/admin/settings").then((r) => r.json()),
     ]);
     setConfigured(Boolean(session.configured));
     setAuthenticated(Boolean(session.authenticated));
-    if (session.authenticated) { setLevels(levelData.levels ?? []); setRegistrations(registrationData.registrations ?? []); setTransferEnabled(Boolean(settingsData.transfer_enabled)); setTransferInstructions(settingsData.transfer_instructions ?? ""); }
+    if (session.authenticated) { setLevels(levelData.levels ?? []); setRegistrations(registrationData.registrations ?? []); }
   }
   useEffect(() => { void refresh().catch(() => setError("تعذر الاتصال بالخادم.")); }, []);
 
@@ -72,16 +69,6 @@ function Committee() {
       const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "تعذر تفريغ البيانات");
       setClearPassword(""); await refresh(); setError("تم تفريغ بيانات التحويل وإيقاف التحويل الإلكتروني.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "تعذر تفريغ البيانات"); }
-    finally { setBusy(false); }
-  }
-
-  async function saveSettings(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError(""); setBusy(true);
-    try {
-      const response = await fetch("/api/admin/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transfer_enabled: transferEnabled, transfer_instructions: transferInstructions }) });
-      const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "تعذر حفظ الإعدادات");
-      await refresh();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "تعذر حفظ الإعدادات"); }
     finally { setBusy(false); }
   }
 
