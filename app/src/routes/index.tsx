@@ -3,11 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ScrollScrub } from "@/components/scroll-scrub/scroll-scrub";
 import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
-type Level = { id: string; name: string; description: string; fee_piasters: number; age_min: number | null; age_max: number | null };
+type Level = { id: string; name: string; description: string };
 type Submission = { success: boolean; reference_code: string; message: string };
 type SiteSettings = { transfer_enabled: boolean; transfer_instructions: string };
 
-const formatFee = (value: number) => new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 2 }).format(value / 100);
+
 
 export const Route = createFileRoute("/")({ component: Index });
 
@@ -94,14 +94,14 @@ function Index() {
         <div className="section-heading">
           <p className="section-kicker">مستويات المشاركة</p>
           <h2>مستوى يناسب رحلة الحفظ.</h2>
-          <p>تظهر هنا المستويات والرسوم التي تعتمدها إدارة المسابقة. يمكنك اختيار المستوى قبل تعبئة الاستمارة.</p>
+          <p>اختر مستوى الحفظ المناسب لك قبل تعبئة استمارة المشاركة.</p>
         </div>
         {loadingLevels ? <div className="levels-empty">جارٍ تحميل المستويات المعتمدة...</div> : levels.length === 0 ? (
           <div className="levels-empty"><span className="empty-arch" aria-hidden="true">۞</span><strong>سيتم الإعلان عن المستويات قريبًا</strong><p>لم تُضف اللجنة مستويات التسجيل ورسومها بعد. ستظهر التفاصيل هنا فور اعتمادها.</p></div>
         ) : (
           <div className="level-grid">
             {levels.map((level, index) => <button type="button" key={level.id} className={`level-option ${selectedLevel === level.id ? "is-selected" : ""}`} onClick={() => { setSelectedLevel(level.id); document.getElementById("registration")?.scrollIntoView({ behavior: "smooth" }); }}>
-              <span className="level-index">{String(index + 1).padStart(2, "0")}</span><strong>{level.name}</strong><span className="level-description">{level.description || "مستوى من مستويات المسابقة"}</span><span className="level-fee">{formatFee(level.fee_piasters)}</span><span className="level-select">اختر هذا المستوى <b aria-hidden="true">↗</b></span>
+              <span className="level-index">{String(index + 1).padStart(2, "0")}</span><strong>{level.name}</strong><span className="level-description">{level.description || "مستوى من مستويات المسابقة"}</span><span className="level-fee">مستوى الحفظ</span><span className="level-select">اختر هذا المستوى <b aria-hidden="true">↗</b></span>
             </button>)}
           </div>
         )}
@@ -113,7 +113,7 @@ function Index() {
           <h2>ابدأ التسجيل.</h2>
           <p>أدخل البيانات الأساسية بدقة. ستتلقى رقم طلب تحتفظ به لمتابعة حالة التسجيل مع اللجنة.</p>
           <div className="privacy-note"><span aria-hidden="true">◇</span><p>تُستخدم البيانات لمراجعة طلب المشاركة والتواصل بشأن المسابقة فقط.</p></div>
-          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>{formatFee(selected.fee_piasters)}</b></div>}
+          {selected && <div className="selected-summary"><small>المستوى المختار</small><strong>{selected.name}</strong><b>المشاركة في المسابقة</b></div>}
         </div>
         <form className="registration-form" onSubmit={submitRegistration}>
           <div className="form-heading"><span>استمارة المتسابق</span><span>الحقول ذات النجمة مطلوبة</span></div>
@@ -122,22 +122,17 @@ function Index() {
             <label>اسم ولي الأمر <em>*</em><input name="guardian_name" required minLength={3} maxLength={100} placeholder="اسم ولي الأمر" /></label>
             <label>رقم الهاتف للتواصل <em>*</em><input name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /></label>
             <label>القرية أو محل الإقامة <em>*</em><input name="village" required minLength={2} maxLength={100} placeholder="اسم القرية" /></label>
-            <label>العمر <span>(اختياري)</span><input name="age" type="number" min="4" max="30" placeholder="العمر بالسنوات" /></label>
-            <label>الصف الدراسي <span>(اختياري)</span><input name="school_year" maxLength={80} placeholder="الصف أو المرحلة الدراسية" /></label>
+            <label>العمر <em>*</em><input name="age" type="number" min="4" max="100" required placeholder="العمر بالسنوات" /></label>
+            <label>هل أنت من خريجي الأزهر الشريف؟ <em>*</em><select name="is_azhar_graduate" required defaultValue=""><option value="" disabled>اختر الإجابة</option><option value="yes">نعم</option><option value="no">لا</option></select></label>
           </div>
           <div className="form-field-block">
             <label htmlFor="level_id">مستوى المسابقة <em>*</em></label>
             <select id="level_id" value={selectedLevel} onChange={(event) => setSelectedLevel(event.target.value)} disabled={levels.length === 0} required>
-              {levels.length === 0 ? <option value="">لم تُضف مستويات بعد</option> : levels.map((level) => <option key={level.id} value={level.id}>{level.name} · {formatFee(level.fee_piasters)}</option>)}
+              {levels.length === 0 ? <option value="">لم تُضف مستويات بعد</option> : levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
             </select>
           </div>
-          <fieldset className="payment-choice"><legend>طريقة السداد <em>*</em></legend>
-            <label className={`${paymentMethod === "transfer" ? "chosen" : ""} ${!siteSettings.transfer_enabled ? "payment-disabled" : ""}`}><input type="radio" name="payment_choice" checked={paymentMethod === "transfer"} disabled={!siteSettings.transfer_enabled} onChange={() => setPaymentMethod("transfer")} /><span><b>تحويل إلكتروني</b><small>{siteSettings.transfer_enabled ? "إرفاق صورة الإيصال للمراجعة" : "سيُتاح بعد إضافة بيانات التحويل المعتمدة"}</small></span></label>
-            <label className={paymentMethod === "cash" ? "chosen" : ""}><input type="radio" name="payment_choice" checked={paymentMethod === "cash"} onChange={() => setPaymentMethod("cash")} /><span><b>سداد نقدي</b><small>تأكيد السداد بواسطة اللجنة</small></span></label>
-          </fieldset>
-          {paymentMethod === "transfer" && siteSettings.transfer_enabled && <div className="transfer-instructions"><strong>بيانات التحويل المعتمدة</strong><p>{siteSettings.transfer_instructions}</p></div>}
-          {paymentMethod === "transfer" && <label className="upload-field">إيصال التحويل <em>*</em><input name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><small>الصيغ المقبولة: JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small></label>}
-          {paymentMethod === "cash" && <p className="cash-note">سيظل السداد النقدي قيد الانتظار حتى تؤكده اللجنة. لا يلزم إرفاق ملف.</p>}
+          <div className="transfer-instructions"><strong>إرفاق صورة الاستمارة</strong><p>بعد إرسال طلب التسجيل وظهور رقم التسجيل، انتقل إلى صفحة «متابعة الطلب»، واكتب رقم التسجيل على صورة الاستمارة ثم ارفع الصورة للمراجعة.</p><Link to="/follow-up">الانتقال إلى متابعة الطلب</Link></div>
+          <p className="cash-note">لا توجد رسوم تسجيل أو خيارات سداد إلكتروني. المطلوب رفع صورة الاستمارة مكتوبًا عليها رقم التسجيل.</p>
           <label className="consent-line"><input type="checkbox" required /><span>أقر بصحة البيانات المدخلة وأوافق على استخدامها لأغراض المسابقة.</span></label>
           {error && <p className="form-error" role="alert">{error}</p>}
           {success && <div className="form-success" role="status"><strong>تم استلام طلبك بنجاح</strong><p>{success.message}</p><span>رقم الطلب: <b dir="ltr">{success.reference_code}</b></span><small>احتفظ برقم الطلب لمتابعة التسجيل.</small></div>}
@@ -148,13 +143,13 @@ function Index() {
 
       <section className="payment-section" id="payment">
         <div className="payment-title"><p className="section-kicker">تأكيد السداد</p><h2>سداد واضح ومراجع.</h2><p>تحرص اللجنة على مراجعة كل طلب وإثبات السداد قبل اعتماد المشاركة.</p></div>
-        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>التحويل الإلكتروني</h3><p>{siteSettings.transfer_enabled ? siteSettings.transfer_instructions : "سيتم إتاحة بيانات التحويل بعد اعتمادها وإضافتها من إدارة المسابقة."} يُرفق المتسابق صورة الإيصال مع الطلب، ثم تراجع اللجنة الإيصال قبل اعتماد السداد.</p><small>{siteSettings.transfer_enabled ? "الحالة بعد الإرسال: بانتظار المراجعة" : "التحويل غير مفعل حاليًا"}</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>السداد النقدي</h3><p>يمكن اختيار السداد النقدي، ثم تقوم اللجنة بتسجيل استلام الرسوم من خلال لوحة الإدارة.</p><small>الحالة بعد الإرسال: بانتظار تأكيد اللجنة</small></article></div>
+        <div className="payment-paths"><article><img className="payment-icon" src="/assets/brand/icon-06.png" alt="" role="presentation"/><span className="path-number">A</span><h3>رفع صورة الاستمارة</h3><p>{siteSettings.transfer_enabled ? siteSettings.transfer_instructions : "بعد التسجيل، اكتب رقم التسجيل على صورة الاستمارة وارفعها من صفحة متابعة الطلب."} يُرفق المتسابق صورة الإيصال مع الطلب، ثم تراجع اللجنة الإيصال قبل اعتماد السداد.</p><small>{siteSettings.transfer_enabled ? "الحالة بعد الإرسال: بانتظار المراجعة" : "التحويل غير مفعل حاليًا"}</small></article><article><img className="payment-icon" src="/assets/brand/icon-05.png" alt="" role="presentation"/><span className="path-number">B</span><h3>متابعة الطلب</h3><p>أدخل رقم التسجيل ورقم الهاتف، ثم أرفق صورة الاستمارة المكتوب عليها رقم التسجيل.</p><small>الحالة بعد الرفع: بانتظار مراجعة اللجنة</small></article></div>
       </section>
 
       <section className="faq-section">
         <div><p className="section-kicker">معلومات مهمة</p><h2>قبل إرسال الطلب.</h2></div>
         <div className="faq-list">
-          <details><summary>هل إرفاق إيصال التحويل يعني قبول الطلب؟</summary><p>لا. الإيصال يثبت تقديم مستند للمراجعة فقط. تعتمد اللجنة السداد بعد التحقق من بيانات التحويل.</p></details>
+          <details><summary>كيف أرفع صورة الاستمارة؟</summary><p>بعد إرسال التسجيل، اكتب رقم التسجيل على صورة الاستمارة، ثم افتح صفحة متابعة الطلب وأرفق الصورة مع رقم التسجيل ورقم الهاتف.</p></details>
           <details><summary>كيف أتابع حالة التسجيل؟</summary><p>احتفظ برقم الطلب الذي يظهر بعد الإرسال، وتواصل مع إدارة الجمعية عند إعلان وسيلة المتابعة الرسمية.</p></details>
           <details><summary>ماذا أفعل إذا لم يظهر مستوى مناسب؟</summary><p>تُعرض المستويات بعد اعتمادها من اللجنة. إذا لم تظهر، فهذا يعني أن إدارة المسابقة لم تفعّلها بعد.</p></details>
         </div>
