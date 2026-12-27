@@ -20,6 +20,7 @@ function Index() {
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [receiptUploaded, setReceiptUploaded] = useState(false);
   const [receiptError, setReceiptError] = useState("");
+  const [registeredPhone, setRegisteredPhone] = useState("");
   const selected = useMemo(() => levels.find((level) => level.id === selectedLevel), [levels, selectedLevel]);
 
   useEffect(() => {
@@ -48,6 +49,7 @@ function Index() {
       const response = await fetch("/api/registration", { method: "POST", body: data });
       const result = await response.json() as Submission & { error?: string };
       if (!response.ok) throw new Error(result.error ?? "تعذر إرسال الطلب.");
+      setRegisteredPhone(String(data.get("phone") ?? ""));
       setSuccess(result);
       setReceiptUploaded(false);
       setReceiptError("");
@@ -158,7 +160,7 @@ function Index() {
       </section>
 
       {success && <section className="registration-upload-section" id="registration-upload"><div className="registration-upload-inner"><p className="section-kicker">الخطوة الأخيرة</p><h2>إرفاق صورة الاستمارة</h2><p className="registration-upload-lead">بعد حفظ بياناتك، اكتب رقم التسجيل على صورة الاستمارة ثم أرفقها هنا لإكمال طلب المشاركة.</p>        {success && <div className="form-success registration-upload-card" role="status"><strong>تم تسجيل بياناتك بنجاح</strong><p>{success.message}</p><span>رقم تسجيلك: <b dir="ltr">{success.reference_code}</b></span><p><strong>الخطوة التالية:</strong> اكتب رقم التسجيل الموضح أعلاه على صورة الاستمارة، ثم أرفقها من النموذج التالي.</p>
-            {receiptUploaded ? <p><strong>تم إرفاق الاستمارة بنجاح.</strong> طلبك الآن مكتمل وجاهز لمراجعة اللجنة.</p> : <form onSubmit={submitReceipt} style={{display:"grid",gap:12,marginTop:16}}><label htmlFor="registration_receipt">إرفاق صورة الاستمارة بعد كتابة رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required /><label htmlFor="receipt_phone">رقم هاتف ولي الأمر المسجل <em>*</em></label><input id="receipt_phone" name="phone" required inputMode="tel" pattern="01[0125][0-9]{8}" maxLength={11} placeholder="01xxxxxxxxx" /><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{receiptError && <p className="form-error" role="alert">{receiptError}</p>}<button className="submit-registration" type="submit" disabled={uploadingReceipt}>{uploadingReceipt ? "جارٍ رفع الاستمارة..." : "إرفاق الاستمارة وإتمام الطلب"} <span aria-hidden="true">↗</span></button></form>}
+            {receiptUploaded ? <p><strong>تم إرفاق الاستمارة بنجاح.</strong> طلبك الآن مكتمل وجاهز لمراجعة اللجنة.</p> : <form onSubmit={submitReceipt} style={{display:"grid",gap:12,marginTop:16}}><label htmlFor="registration_receipt">إرفاق صورة الاستمارة بعد كتابة رقم التسجيل <em>*</em></label><input id="registration_receipt" name="receipt" type="file" accept="image/jpeg,image/png" required /><input type="hidden" name="phone" value={registeredPhone} /><small>JPG أو PNG أو PDF، بحد أقصى 5 ميجابايت.</small>{receiptError && <p className="form-error" role="alert">{receiptError}</p>}<button className="submit-registration" type="submit" disabled={uploadingReceipt}>{uploadingReceipt ? "جارٍ رفع الاستمارة..." : "إرفاق الاستمارة وإتمام الطلب"} <span aria-hidden="true">↗</span></button></form>}
             <small>احتفظ برقم التسجيل لمتابعة طلبك.</small></div>}</div></section>
 
       <section className="faq-section">
