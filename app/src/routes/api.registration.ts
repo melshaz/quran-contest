@@ -21,8 +21,9 @@ export const Route = createFileRoute("/api/registration")({
   server: { handlers: {
     POST: async ({ request }) => {
       if (!originAllowed(request)) return json({ error: "طلب غير مسموح" }, 403);
+      const TEST_MODE = true; // عطّل هذا الوضع بعد انتهاء تجربة التسجيل ورفع الاستمارة.
       const today = new Date().toISOString().slice(0, 10);
-      if (today < "2027-01-05" || today > "2027-01-14") return json({ error: "فترة التسجيل من 5 يناير 2027 ولمدة 10 أيام فقط." }, 403);
+      if (!TEST_MODE && (today < "2027-01-05" || today > "2027-01-14")) return json({ error: "فترة التسجيل من 5 يناير 2027 ولمدة 10 أيام فقط." }, 403);
       const { DB, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = bindings();
       if (!DB || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return json({ error: "التسجيل غير متاح حاليًا. يرجى مراجعة إدارة المسابقة." }, 503);
       const ip = request.headers.get("cf-connecting-ip") ?? "unknown";
